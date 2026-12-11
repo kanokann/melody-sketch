@@ -1,0 +1,9 @@
+Salamander Grand Piano V3 (Yamaha C5)
+Author: Alexander Holm (axeldenstore [at] gmail [dot] com)
+License: Creative Commons Attribution 3.0 Unported (CC BY 3.0)
+URL: https://creativecommons.org/licenses/by/3.0/
+
+Assets included in assets/piano/:
+- 30 root samples (velocity layer v10, MIDI 21 A0 to MIDI 108 C8 in minor thirds)
+- Trimmed pre-attack silence, converted from 48kHz 24-bit stereo WAV to 48kHz 16-bit stereo PCM WAV
+- Pitch-calibrated via SalamanderGrandPianoV3Retuned.sfz with measured C8 fundamental override (-90 cents)

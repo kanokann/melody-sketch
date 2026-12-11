@@ -1,0 +1,28 @@
+.DS_Store
+Thumbs.db
+.dart_tool/
+.packages
+.pub/
+build/
+
+# Android & Gradle local / generated files
+android/.gradle/
+android/.kotlin/
+android/captures/
+android/gradlew.lock
+android/local.properties
+local.properties
+
+# Signing secrets & keystores (never commit)
+android/key.properties
+key.properties
+*.jks
+*.keystore
+*.p12
+*.pem
+
+# IDE & internal notes
+*.iml
+.idea/
+.vscode/
+HANDOFF.md
