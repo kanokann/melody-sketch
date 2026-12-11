@@ -1,131 +1,131 @@
 # Melody Sketch
 
-**Capture the melody by instinct first. Refine the exact notes later.**  
-A fully offline Android app for touch-based melody sketching, visual Piano Roll editing, realistic grand piano playback, and standard MIDI export.
+**先凭直觉录下旋律，再慢慢校准音符。**  
+一款面向 Android 的纯本地离线旋律草稿捕捉、可视化轨道（Piano Roll）精修与标准 MIDI 导出工具。
 
-**English** · [简体中文](README.zh-CN.md)
-
----
-
-## Why Melody Sketch Exists
-
-When a melody pops into your head, conventional mobile DAWs and notation apps ask too many music-theory questions before you can record a single bar: key signature, time signature, tempo, and which tiny on-screen piano key your first note lands on. By the time you hunt down the starting pitch on a cramped phone keyboard, half the phrase and its rhythmic feel are already gone. Voice-memo humming has the opposite problem: it captures the moment quickly, but turning rough audio into clean, editable MIDI notes afterward is tedious.
-
-**Melody Sketch** separates fleeting inspiration from music-theory cleanup:
-
-1. **Keyless Touch Capture**: Sketch pitch contour and rhythm directly on an open vertical touch pad (*High Pitch Up · Low Pitch Down*). Even if a few notes land off-key or drift outside the 88-key piano range, every gesture and timing detail is preserved.
-2. **Precision Piano Roll Refinement**: Your take turns into an editable visual track (with a clean 1-second lead-in). Dial in exact pitches with a double-tap 88-key pitch slider, adjust individual glide steps with automatic ripple shifting, transpose the entire melody around a single reference note, punch in continuation takes anywhere on the timeline, and export a standard `.mid` file straight to your desktop DAW.
-
-Everything runs locally offline—no network access, no accounts, and zero microphone or storage permissions.
+**简体中文** · [English](README.en.md)
 
 ---
 
-## Core Interaction Logic
+## 为什么做这款软件
 
-### 1. Open Vertical Touch Pad for Zero-Barrier Capture
+脑海里突然冒出一段旋律时，传统移动编曲或打谱软件往往要求你在按下录音键前先做完一套乐理题：定什么调、几几拍、速度多少、第一个音落在哪个琴键上。等你在手机狭小的虚拟琴键上试出第一个音，刚才那句旋律的律动和走向可能已经散了一半。反过来，如果只是打开系统录音机哼唱一段语音备忘录，事后又很难把含糊的人声直接变成干净、可逐音修改音高与时值的 MIDI 轨道。
 
-- **First-Touch Clock & Independent Metronome**: Entering the recording pad starts in **Standby** at `00:00.0`. Turn on the built-in metronome (`40–240 BPM`, `2/4` through `6/8` meters, accented high-pitched downbeat, and dedicated metronome volume) to lock in your groove first; **the recording clock only starts the instant your finger presses the first note**, and pausing cleanly excludes idle time.
-- **Fixed Pitch vs. Stepped Dynamic Glide**:
-  - **Fixed Pitch Mode**: Pressing locks the initial pitch so slight finger drift during sustained notes never bends the tune out of pitch. A horizontal touch line expands outward from your contact point on press and retracts inward when you release.
-  - **Dynamic Glide Mode**: Sliding vertically triggers discrete semitone steps with whole-semitone hysteresis to prevent boundary jitter. Crossing into each new semitone immediately retracts the previous touch line and expands the next, supporting multiple concurrent ripple lines during rapid tapping or phrasing (with adjustable line speed in Settings).
-- **Custom Reference Pitch, White-Key Filter & Out-of-Range Retention**:
-  - Keep the default `C4` center or pick any **Custom Reference Pitch** before entering the pad—your very first touch anchors both that pitch and the visual reference line across a configurable `1.0–4.0` octave span.
-  - Turn off **Include Black Keys** to skip accidentals during both taps and glides for easier blind sketching, while retaining full freedom to move notes onto black keys later in the editor.
-  - If a custom reference pitch and octave span extend past the 88-key piano range (`A0–C8`), touches in the overflow zone are still recorded at their proportional relative pitch height with an audible beep cue, appearing in dedicated top/bottom **Out-of-Range** lanes in the editor ready to be dragged back into range.
+**Melody Sketch** 把「抓住灵感」和「校准乐理」拆成了先后两步：
 
-### 2. Mis-Touch-Proof Piano Roll Refinement
+1. **录制阶段去掉琴键束缚**：在一块「高音在上、低音在下」的无网格纵向触控板上，凭手指的上下起伏和按压时长直接把旋律轮廓与节奏录下来，哪怕部分音按偏甚至超出钢琴音域也不会丢失记录。
+2. **编辑阶段提供防误触精细校准**：录完自动生成带 1 秒前导空白的可视化音块轨道，支持双击呼出 88 键全音域滑块改音、滑音逐级调时自动顺延、设定基准音全轨保持音程移调、任意位置切入续录，最后导出标准 `.mid` 文件交给桌面宿主（DAW）继续编曲。
 
-- **Selection-Gated Editing & Exact Segment Geometry**: Hit-testing follows the actual geometry of each note bar and individual glide step rather than a coarse bounding box—touching the empty space beneath an arched glide curve will never accidentally drag or trigger the glide. Tapping a note selects and auditions it first (configurable to play either the full glide or only its initial step); dragging position or pulling the right-edge duration handle is unlocked only while selected, and tapping blank canvas clears selection.
-- **Per-Step Glide Timing with Automatic Ripple Shift**: When zoomed out, tapping a glide selects the whole phrase; when zoomed in close enough for single-step precision, a single tap selects an individual transition step inside the glide (while double-tapping an unselected step still selects the entire glide). Lengthening or shortening any transition step **automatically shifts all subsequent steps within that glide forward or backward**, keeping the phrase connected without overlapping itself.
-- **Double-Tap Full 88-Key Pitch Slider**: Double-tapping an already selected note—or an entire selected glide—summons a long-throw **88-Key Pitch Slider** (`A0–C8`), oriented **vertically in portrait and horizontally in landscape**. Dragging scrubs across all 88 keys with real-time grand piano audition and a floating note-name bubble, letting you fix off-key notes or transpose a full glide in one motion (auto-dismiss on release or dismiss on outside tap).
-- **Reference-Note Whole-Track Relative Transposition**: Mark any note you are confident about as the track's **Reference Pitch**. Changing that single note's pitch shifts every single note, glide step, and out-of-range block across the entire track by the exact same semitone delta, preserving all melodic intervals (atomically rejecting moves that would push any note past MIDI `0..127` so intervals never get squashed).
-- **Mid-Track Continuation Recording**: Place an insertion point anywhere along the editor timeline to jump back into the touch pad and record more bars. If the insertion point falls in the middle of existing material, straddling notes or glides split cleanly and the trailing half of the old melody shifts backward automatically with a `0.5 s` breathing gap after your new take.
-- **Portrait & Landscape Full-Canvas Desk**: Pinch independently along the horizontal time axis or vertical pitch axis, backed by interruptible 2D inertial scrolling that preserves momentum across rapid consecutive flicks. Rotating to the **Landscape Desk** hides the top app bar for maximum vertical track space, keeps a compact 48dp control rail on the right, and lets you expand a **44%-height Grand Piano Keyboard** with a quick `✓` confirm button for rapid note-by-note pitch correction.
-
-### 3. Offline Grand Piano Synthesis & Zero-Permission MIDI Export
-
-- **48 kHz Stereo Polyphonic Grand Piano Engine**: Powered by 30 pitch-calibrated minor-third root samples from **Salamander Grand Piano V3** (Yamaha C5 recording, velocity layer `v10`, `A0–C8`, uncompressed 48 kHz 16-bit stereo PCM) with pre-attack silence trimmed. The native Kotlin mixer handles full polyphony (overlapping notes and repeated unison hits never cut each other off) with adaptive `80–240 ms` release damping.
-- **High-Resolution Standard MIDI Export**: Exports `960 PPQ` `.mid` files through Android's system Storage Access Framework (`ACTION_CREATE_DOCUMENT`) with zero storage permissions. Stepped glides export as sample-accurate paired `Note Off / Note On` events, while overlapping unison notes automatically allocate across free non-percussion channels (skipping MIDI Channel 10 and upgrading to multi-track SMF Format 1 above 15 concurrent voices) for clean import into FL Studio, Cubase, Logic Pro, Ableton Live, Reaper, or any standard DAW.
+全程纯离线运行，不联网、无账号，不申请麦克风或存储读写权限。
 
 ---
 
-## Interface Overview
+## 核心交互逻辑
+
+### 1. 无琴键束缚的自由纵向触控捕捉
+
+- **首音触发计时与独立节拍器**：进入录制页后默认处于「待命准备」状态，计时器停在 `00:00.0`。你可以先打开内置节拍器（支持 `40–240 BPM`、`2/4` 至 `6/8` 拍号、小节首拍高音强拍区分以及独立节拍器音量）找准速度；**手指真正按下触控板第一音的瞬间才开始走表**，中途暂停会自动扣除停顿时间。
+- **固定音高与动态阶梯滑音**：
+  - **固定音高模式**：按下瞬间即锁定该音符，长按期间手指微移不会跑音。触控线从按下位置向两侧平滑展开，松手后从原落点向两侧收拢。
+  - **动态滑音模式**：按住上下滑动时，按离散半音阶梯触发过渡音（内置整半音迟滞防抖，避免临界抖动产生碎音）。每划过一个半音，上一条触控线立即开始收拢、新音高位置同步展开新线，支持连续点击或多音交替时的多条余韵线并存（展开/收拢速度可在设置中调节）。
+- **录制基准音、白键过滤与越界保留**：
+  - 开录前可保持默认中央 `C4`，也可预先指定任意**录制基准音**——按下第一音时即以手指落点锚定该基准音与视觉基准线，并在 `1.0–4.0` 个八度内调整本次触控跨度。
+  - 关闭**包含黑键**后，录制点击与滑音均会自动跳过黑键，降低盲录走音率；进入编辑界面后仍可将音块自由移至任意黑键。
+  - 若基准音叠加跨度超出了 88 键钢琴边界（`A0–C8`），超出区域的触摸依然会按相同距离比例记录相对高度，录制时以持续「滴」声提示，并在编辑器顶/底的「超出音域」专属轨道中完整保留，拖回常规音域即可恢复钢琴音高。
+
+### 2. 防误触的可视化轨道（Piano Roll）精修
+
+- **「先选中、再操作」与精确几何命中**：无论是单音还是跨度很大的阶梯滑音，点击与拖拽判定均严格贴合每一段音块的实际几何轮廓（而非外接大矩形），按在滑音折线下方的空白区不会误触或误拖。点击音块首先激活高亮选中态并试听（设置中可选点击滑音时「完整播放整段滑音」或「仅播放起始音」），选中后方可拖动位置或拉伸右侧尾柄调节时值，点击空白处即取消选中。
+- **滑音逐级调时与后续自动顺延**：轨道缩小时点击滑音默认选中整段滑音；放大到足以精确点选单段时，单击即可选中滑音内部的某一个过渡音（未选中时双击任意过渡音也可直接选中整段滑音）。拉长或缩短某个过渡音时，同一滑音内位于它后面的所有过渡音会**整体同步后移或前移**，保持连贯衔接而不互相重叠。
+- **双击呼出全幅 88 键音高滑块**：选中单音或整段滑音后再次双击，即刻弹出覆盖完整钢琴音域（`A0–C8`）的长行程音高滑块——**竖屏自动纵向排布，横屏自动横向排布**。滑动滑块时实时弹奏对应钢琴采样并浮现当前音名气泡，一次滑动即可完成大跨度改音或整段滑音移调（支持「松手自动收起」或「点空白处收起」）。
+- **基准音全轨相对移调**：在编辑器中将任意把握最准的一颗音符设为「基准音」后，修改该基准音的音高会带动全轨所有单音、滑音阶梯及越界音块按相同半音数同步平移，完整保留整段旋律的音程关系；当任一音符触及 MIDI `0..127` 边界时整次移调安全拦截，绝不压扁局部音程。
+- **时间轴任意位置续录**：编辑途中可开启「续录旋律」，在时间轴任意位置放置插入点继续回到触控板补录。若插入点位于已有旋律中间，跨点音符或滑音会自动切分，被截断的后半部分旧旋律会自动向后推开，与新录制的片段保持 `0.5 秒` 间隔。
+- **横竖屏双形态工作台**：支持双指分轴独立缩放时间轴与音高轴，以及可随时打断、连续滑动不丢速的二维自由惯性滚动。切换至**横屏工作台**后自动隐去顶部标题栏，右侧保留 48dp 常驻窄控制条，并可一键展开占屏幕高度约 44% 的**底部大钢琴键盘**，配合右上角「`✓`」按钮逐音试听改音。
+
+### 3. 真实三角钢琴采样混音与零权限标准 MIDI 导出
+
+- **原生 48kHz 立体声复音钢琴引擎**：内置校准后的 **Salamander Grand Piano V3**（Yamaha C5 三角钢琴实录采样，`v10` 力度层 30 个小三度中心采样点覆盖 `A0–C8`，48kHz 16-bit 立体声 PCM），切除击弦前导静音并修正高频音准偏差。Kotlin 原生混音器支持多声部复音并发（重叠音与同音高连击不互掐）以及 `80–240 ms` 自适应平滑阻尼收尾。
+- **高精度标准 MIDI 导出**：通过 Android 系统文件选择器（SAF `ACTION_CREATE_DOCUMENT`）直接导出 `960 PPQ` 标准 `.mid` 文件。离散阶梯滑音导出为精确衔接的成对 `Note Off / Note On`；同音高并发重叠音块自动分配至空闲非打击乐通道（自动跳过 MIDI 通道 10，并发超过 15 路时自动升级为 SMF Format 1 多轨文件），可直接导入 FL Studio、Cubase、Logic Pro、Ableton Live、Reaper 等任意主流宿主。
+
+---
+
+## 界面一览
 
 <table>
   <tr>
     <td align="center" width="33%">
-      <img src="docs/screenshots/01-recording-setup.jpg" alt="Recording Setup" width="100%" /><br />
-      <sub><b>Recording Setup</b><br />Reference pitch, octave span, touch mode &amp; black-key filter</sub>
+      <img src="docs/screenshots/01-recording-setup.jpg" alt="录制准备" width="100%" /><br />
+      <sub><b>录制准备</b><br />录制基准音、八度跨度、触控模式与黑白键过滤</sub>
     </td>
     <td align="center" width="33%">
-      <img src="docs/screenshots/02-touch-recording-pad.png" alt="Touch Recording Pad" width="100%" /><br />
-      <sub><b>Touch Recording Pad</b><br />Standby clock, built-in metronome &amp; keyless vertical pitch pad</sub>
+      <img src="docs/screenshots/02-touch-recording-pad.png" alt="自由触控录制页" width="100%" /><br />
+      <sub><b>自由纵向触控录制</b><br />首音触发计时、内置节拍器与无琴键触控区</sub>
     </td>
     <td align="center" width="33%">
-      <img src="docs/screenshots/03-portrait-editor-pitch-slider.png" alt="Portrait Piano Roll Editor" width="100%" /><br />
-      <sub><b>Portrait Piano Roll</b><br />Selection handle, vertical A0–C8 pitch slider &amp; bottom keyboard</sub>
+      <img src="docs/screenshots/03-portrait-editor-pitch-slider.png" alt="竖屏轨道编辑器" width="100%" /><br />
+      <sub><b>竖屏可视化轨道编辑</b><br />防误触选中态、纵向 88 键音高滑块与底部琴键</sub>
     </td>
   </tr>
   <tr>
     <td colspan="3" align="center">
-      <img src="docs/screenshots/04-landscape-desk-pitch-slider.png" alt="Landscape Full-Canvas Desk" width="100%" /><br />
-      <sub><b>Landscape Full-Canvas Desk</b> — AppBar-free timeline, permanent 48dp right control rail &amp; horizontal A0–C8 pitch slider</sub>
+      <img src="docs/screenshots/04-landscape-desk-pitch-slider.png" alt="横屏全幅工作台" width="100%" /><br />
+      <sub><b>横屏全幅工作台</b> — 沉浸式无顶栏视野、右侧 48dp 常驻窄控制条与横向 88 键音高滑块</sub>
     </td>
   </tr>
 </table>
 
 ---
 
-## Reliability & Polish
+## 体验与可靠性细节
 
-- **Crash-Safe Persistence & Live Checkpoints**: Saves run through a serialized write queue using same-directory temp-file `flush` + atomic `rename`. During recording, checkpoints are written automatically on every closed note, on pause, and every 2 seconds during long holds—if the app is killed mid-session, reopening offers instant draft recovery on the Home screen.
-- **Non-Destructive Original Take**: Every edit operates on a working track layer while preserving the read-only `originalTake`, so you can revert to your raw initial touch performance at any time. Long-press any project card on the Home screen to rename it in place.
-- **Bilingual UI, Material 3 Themes & Interactive Onboarding**: Switch live between **English** and **简体中文** (selected right on first launch), choose **System / Light / Dark** Material 3 themes, and walk through an interactive 12-step tutorial built around *Twinkle Twinkle Little Star* (skippable anytime and replayable from Settings).
-
----
-
-## Download & Install
-
-Grab the latest official APK (`MelodySketch-v1.0.0-arm64.apk`) from [**GitHub Releases**](https://github.com/kanokann/melody-sketch/releases):
-
-- **Requirements**: Android 7.0 (API 24) or higher, `arm64-v8a` (64-bit ARM)
-- **Permissions**: **Zero sensitive permissions** (no internet, no microphone, no storage read/write permissions)
+- **防断电损坏与断点恢复**：项目保存采用串行队列 + 同目录临时文件写入 `flush` 后原子 `rename`；录制过程中在每次音符闭合、暂停以及长按每 2 秒自动落盘检查点，即使进程意外中断，重开应用即可在首页一键恢复未完成录制。
+- **非破坏性原始层保护**：所有轨道编辑均在工作层上进行，底层始终保留只读原始录制记录（`originalTake`），随时可在编辑器内一键还原最初录下的版本；首页长按任意草稿卡片即可快捷重命名。
+- **双语界面与交互式新手引导**：内置**简体中文 / English** 实时切换（首次启动即引导选择语言），支持**跟随系统 / 浅色 / 深色**三种 Material 3 主题模式，并附带以《小星星》第一小节为实例的 12 步实操新手引导（支持随时跳过或在设置中重播）。
 
 ---
 
-## Building from Source
+## 下载与安装
 
-All 30 calibrated 48 kHz 16-bit grand piano WAV samples are committed directly in `android/app/src/main/assets/piano/`, so a fresh clone builds completely offline with no external asset downloads.
+前往 [**GitHub Releases**](https://github.com/kanokann/melody-sketch/releases) 下载最新正式版安装包（`MelodySketch-v1.0.0-arm64.apk`）：
 
-### Prerequisites
+- **系统要求**：Android 7.0（API 24）及以上，`arm64-v8a` 64 位设备
+- **权限清单**：**0 敏感权限**（无需联网、无需麦克风、无需存储读写权限）
 
-- Flutter SDK (Flutter 3.50+ toolchain providing `material_ui`, Dart SDK `^3.14.0`)
-- JDK 17+ and Android SDK (Compile / Target SDK 36, Build Tools `36.0.0`)
-- Python 3 (optional, for running piano sample & APK verification scripts)
+---
 
-### Commands
+## 从源码构建
+
+仓库已内置全部 30 个校准后的 48kHz 16-bit 钢琴采样 WAV 资产（位于 `android/app/src/main/assets/piano/`），克隆后无需额外下载音频包即可离线构建。
+
+### 环境要求
+
+- Flutter SDK（包含 `material_ui` 组件包的 Flutter 3.50+ 工具链，Dart SDK `^3.14.0`）
+- JDK 17+ 与 Android SDK（Compile / Target SDK 36，Build Tools `36.0.0`）
+- Python 3（可选，用于运行采样资产与 APK 完整性核验脚本）
+
+### 常用命令
 
 ```bash
-# 1. Fetch packages and run static checks
+# 1. 获取依赖与代码静态检查
 flutter pub get
 dart format --output=none --set-exit-if-changed lib test
 flutter analyze
 
-# 2. Run unit & widget layout regression tests (including 360dp bilingual overflow checks)
+# 2. 运行全部单元与界面布局回归测试（含 360dp 窄屏双语防溢出测试）
 flutter test
 
-# 3. Verify bundled grand piano WAV samples (optional)
+# 3. 校验内置三角钢琴采样资产（可选）
 python tool/verify_piano_assets.py
 
-# 4. Build ARM64 Release APK
+# 4. 构建 ARM64 Release APK
 flutter build apk --release --target-platform android-arm64
 ```
 
-> If `android/key.properties` (or `MELODY_KEY_PROPERTIES`) is not configured, the Gradle build falls back to local debug signing automatically so contributors can build and test out of the box.
+> 若未配置 `android/key.properties`（或环境变量 `MELODY_KEY_PROPERTIES`），Gradle 构建会自动回退使用本机 Debug 签名以便本地调试与验证。
 
 ---
 
-## License & Credits
+## 开源协议与致谢
 
-- **Source Code**: Licensed under the [MIT License](LICENSE).
-- **Grand Piano Samples**: **Salamander Grand Piano V3** (Yamaha C5) recorded by Alexander Holm, distributed under the [Creative Commons Attribution 3.0 Unported (CC BY 3.0)](https://creativecommons.org/licenses/by/3.0/) license. Full sample preparation notes and third-party notices are available in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and inside the app under *Settings → Open-Source Licenses*.
+- **Melody Sketch 源码**：基于 [MIT License](LICENSE) 开源。
+- **钢琴采样音源**：内置钢琴采样来自 Alexander Holm 录制的 **Salamander Grand Piano V3**（Yamaha C5），遵循 [Creative Commons Attribution 3.0 Unported (CC BY 3.0)](https://creativecommons.org/licenses/by/3.0/) 协议分发。完整采样处理说明与第三方开源声明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)，亦可在应用「设置 → 查看开源许可」中查阅。
